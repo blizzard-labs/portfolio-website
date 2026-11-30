@@ -25,11 +25,12 @@ export const projects = [
     status: "PATENT PENDING",
     tags: ["In Development", "ISEF 2026, 3rd", "CSEF 2026, 2nd", "Grand Award Synopsys"],
     layout: "spotlight",
-    description: "A non-invasive EEG framework for proportional multi-finger prosthetic control that reconstructs subject-specific brain dynamics using Takens embeddings, an echo-state reservoir, and a phase-locked loop. In cross-validated consumer EEG tests, it achieved r=0.68±0.04 for finger tracking—a 54.5% improvement over CNN baselines—and 81.78% four-primitive accuracy.",
+    description: "A non-invasive EEG framework for proportional multi-finger prosthetic control that reconstructs subject-specific brain dynamics.",
     media: [
       { type: "video", label: "Research Overview", src: "https://youtu.be/1w8bLjzduX4" },
       { type: "video", label: "Live Demo", src: "https://youtu.be/2H2K4UVOt9A" },
       { type: "pdf", label: "Quad Chart", src: "/assets/img/projects/THALis/quadchart-58c164e853d11653.pdf", thumb: "/assets/img/projects/THALis/quadchart-thumb-45ddac0eb572f5f7.webp" },
+      { type: "pdf", label: "For Universal Program", src: "/assets/img/projects/THALis/acceptance-certificate-8b2eed6bee40820e.pdf", thumb: "/assets/img/projects/THALis/acceptance-certificate-thumb-8f77f27e09517ac2.webp" },
       { type: "pdf", label: "Expert Commentary", src: "/assets/img/projects/THALis/expert-commentary-db2b7dd7f7b31e12.pdf", thumb: "/assets/img/projects/THALis/expert-commentary-thumb-f77117f62b8c2828.webp" },
       { type: "pdf", label: "Supplement #1", src: "/assets/img/projects/THALis/supplement-1-88a8ff8d80fbb4f7.pdf", thumb: "/assets/img/projects/THALis/supplement-1-thumb-d6b05db595c48fe8.webp" },
       { type: "pdf", label: "Supplement #2", src: "/assets/img/projects/THALis/supplement-2-0445e74ca29d2a3c.pdf", thumb: "/assets/img/projects/THALis/supplement-2-thumb-46ed796598ab0ba4.webp" },
