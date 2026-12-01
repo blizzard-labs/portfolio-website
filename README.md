@@ -26,7 +26,8 @@ Commit `public/assets/img/optimized`, `src/data/image-manifest.json`, and the bu
 alongside the source changes. Regular builds and VM deployment need no image tools.
 Use `ResponsiveImage` for new images and provide `sizes` matching their CSS width.
 
-Project viewer code and its YouTube player load only when a project popup is opened.
+The project viewer is bundled with the page so a tab kept open across deployments can still open projects.
+YouTube players mount when their slides are shown, and PDF.js loads on the first PDF slide.
 Featured videos retain native lazy-loaded YouTube embeds. Notebook code and styles
 load on first open. Fonts are discovered directly from the HTML head with
 preconnected hosts.

@@ -1,5 +1,5 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
-import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
+import { motion as Motion } from 'framer-motion';
 import './Navigation.css';
 
 const Notebook = lazy(() => import('../Notebook/Notebook'));
@@ -51,7 +51,7 @@ const Navigation = () => {
 
   // Lock page scroll behind the open mobile menu; close it on Escape or when
   // the viewport grows past the mobile breakpoint
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mobileMenuOpen) return;
     const mql = window.matchMedia('(max-width: 900px)');
     const close = () => setMobileMenuOpen(false);
@@ -79,12 +79,7 @@ const Navigation = () => {
 
   return (
     <>
-      <Motion.nav
-        className={`navigation ${isScrolled ? 'scrolled' : ''}`}
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-      >
+      <nav className={`navigation ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
           <Motion.div
             className="nav-logo"
@@ -150,50 +145,38 @@ const Navigation = () => {
             className={`mobile-menu-toggle ${mobileMenuOpen ? 'open' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
           >
             <span className="hamburger-line"></span>
             <span className="hamburger-line"></span>
             <span className="hamburger-line"></span>
           </button>
         </div>
-      </Motion.nav>
+      </nav>
 
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <Motion.div
-            className="mobile-menu"
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          >
-            <div className="mobile-menu-content">
-              {navItems.map((item, index) => (
-                <Motion.button
-                  key={item.id}
-                  className={`mobile-nav-item ${activeSection === item.id ? 'active' : ''}`}
-                  aria-current={activeSection === item.id ? 'location' : undefined}
-                  onClick={() => scrollToSection(item.id)}
-                  initial={{ opacity: 0, x: 50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <span className="mobile-nav-number">0{index + 1}</span>
-                  <span className="mobile-nav-text">{item.label}</span>
-                </Motion.button>
-              ))}
-              <Motion.a
+      {mobileMenuOpen && (
+        <div className="mobile-menu">
+          <div className="mobile-menu-content">
+            {navItems.map((item, index) => (
+              <button
+                key={item.id}
+                className={`mobile-nav-item ${activeSection === item.id ? 'active' : ''}`}
+                aria-current={activeSection === item.id ? 'location' : undefined}
+                onClick={() => scrollToSection(item.id)}
+              >
+                <span className="mobile-nav-number">0{index + 1}</span>
+                <span className="mobile-nav-text">{item.label}</span>
+              </button>
+            ))}
+            <div className="mobile-menu-actions">
+              <a
                 href="https://blog.krishna-bhatt.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mobile-nav-item"
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: navItems.length * 0.05 }}
+                className="mobile-resume-btn"
               >
-                <span className="mobile-nav-number">0{navItems.length + 1}</span>
-                <span className="mobile-nav-text">Weblog</span>
-              </Motion.a>
+                Weblog
+              </a>
               <a
                 href="#notebook"
                 role="button"
@@ -208,9 +191,9 @@ const Navigation = () => {
                 Notebook
               </a>
             </div>
-          </Motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
 
       {notebookLoaded && (
         <Suspense fallback={<p role="status" className="notebook-loading">Loading notebook…</p>}>
