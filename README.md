@@ -141,7 +141,6 @@ sudo mkdir -p "$SITE_DIR/public"
 sudo rsync -a --delete "$WORK_DIR/repo/dist/" "$SITE_DIR/public/"
 sudo chmod -R a+rX "$SITE_DIR/public"
 sudo docker compose up -d
-sudo docker compose restart
 sudo docker compose ps
 printf 'Published Git revision: %s\n' "$REVISION"
 DEPLOY
@@ -149,7 +148,7 @@ DEPLOY
 
 The first run downloads the Node image and dependencies. The VM needs outbound internet access and enough memory for the build. The clone assumes the repository is publicly readable.
 
-`rsync --delete` removes old files only inside the site's `public/` directory. Backups stay in `site/backups/`. Files are copied in place to preserve the existing Docker bind mount; copying and restarting can briefly interrupt requests. A failure after publishing starts requires the rollback below.
+`rsync --delete` removes old files only inside the site's `public/` directory. Backups stay in `site/backups/`. The running web server serves updated files through the existing bind mount. A failure after publishing starts requires the rollback below.
 
 ### 4. Verify — VM or local computer
 
@@ -181,7 +180,6 @@ sudo docker compose config --quiet
 sudo rsync -a --delete "$BACKUP_DIR/" "$SITE_DIR/public/"
 sudo chmod -R a+rX "$SITE_DIR/public"
 sudo docker compose up -d
-sudo docker compose restart
 sudo docker compose ps
 ROLLBACK
 ```
