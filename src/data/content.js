@@ -96,6 +96,7 @@ export const projects = [
     title: "Evolmoves Benchmark",
     subtitle: "A Phylogenetic MCMC Benchmark",
     status: "IN DEVELOPMENT",
+    tags: ["Holmes Lab, UC Berkeley"],
     layout: "spotlight",
     description: "Developed at the Holmes Lab, UC Berkeley. A comprehensive evaluation framework for Historian, enabling rigorous testing across a wide range of phylogenetic conditions. Using INDELible to simulate evolutionary histories, we generated biologically-derived datasets spanning the four major SCOP protein types.",
     images: [
@@ -354,6 +355,7 @@ export const readings = [
 ];
 
 export const galleryImages = [
+  { src: "/assets/img/gallery/tedx-unity-park-nov-2026.jpg", alt: "TEDxUnityPark [Nov 2026]" },
   { src: "/assets/img/gallery/brain-brew-walk-to-end-alzheimers.png", alt: "Fun games at the Walk to End Alzheimer's! [Oct 2026]" },
   { src: "/assets/img/gallery/cityhall-purple.jpg", alt: "We lit city hall purple for Alzheimer's!", position: "center 80%" },
   { src: "/assets/img/gallery/brainbrew-filming.jpg", alt: "Filming day for the Brain Brew Ride [Oct 2026]" },
@@ -389,7 +391,6 @@ export const galleryImages = [
   { src: "/assets/img/gallery/tedtalk.jpg", alt: "TEDxBISV 2025" },
   { src: "/assets/img/gallery/eegdata.jpeg", alt: "EEG working! [Nov 2025]" },
   { src: "/assets/img/gallery/DCsummit.jpg", alt: "Diamond Challenge Summit" },
-  { src: "/assets/img/gallery/csef.jpg", alt: "CSEF 2025" },
   { src: "/assets/img/gallery/synopsysAwards.jpg", alt: "Grand award alternate at Silicon Valley Science Fair" },
   { src: "/assets/img/gallery/sft.jpeg", alt: "BISV Middle Science Fair Team! [Sep 2024]" },
   { src: "/assets/img/gallery/firstpodium.jpg", alt: "First Podium [Jun 2025]" },

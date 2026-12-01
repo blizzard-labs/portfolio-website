@@ -246,6 +246,12 @@ const Gallery = () => {
         </button>
       </div>
 
+      <div className="container">
+        <a className="gallery-ride-link" href="https://brainbrewsf.org" target="_blank" rel="noopener noreferrer">
+          &gt;See the Brain Brew Ride&lt;
+        </a>
+      </div>
+
       {/* Lightbox */}
       {selectedImage && (
         <div

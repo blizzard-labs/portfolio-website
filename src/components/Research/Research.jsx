@@ -10,6 +10,102 @@ const ProjectSpotlight = lazy(() => import('./ProjectSpotlight'));
 const isDevLabel = (label) => label?.toUpperCase() === 'IN DEVELOPMENT';
 const isInDevelopment = (project) => [project.status, ...(project.tags || [])].some(isDevLabel);
 
+const getStatusClass = (status) => {
+  switch (status) {
+    case 'PUBLISHED': return 'status-published';
+    case 'PREPRINT':
+    case 'PREPRINT POSTED': return 'status-preprint';
+    case 'STARTUP': return 'status-startup';
+    case 'PATENT PENDING': return 'status-patent';
+    default: return '';
+  }
+};
+
+const ProjectBadges = ({ project }) => {
+  if (!project.status && !project.tags?.length) return null;
+
+  return (
+    <div className="spotlight-badges" role="group" aria-label="Project status and tags">
+      {project.status && !isDevLabel(project.status) && (
+        <span className={`modal-status ${getStatusClass(project.status)}`}>
+          {project.status}
+        </span>
+      )}
+      {project.tags?.filter((tag) => !isDevLabel(tag)).map((tag) => (
+        <span key={tag} className="modal-status status-tag">
+          {tag}
+        </span>
+      ))}
+      {isInDevelopment(project) && (
+        <span className="modal-status status-dev">In Development</span>
+      )}
+    </div>
+  );
+};
+
+const ProjectHeader = ({ project, onClose }) => {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = `project-details-${project.id}`;
+
+  return (
+    <header className="spotlight-header">
+      <div className="spotlight-heading">
+        <div className="spotlight-identity">
+          <h2 id="project-dialog-title">{project.title}</h2>
+          <span className="spotlight-year">{project.year}</span>
+        </div>
+        {project.subtitle && <p className="spotlight-subtitle">{project.subtitle}</p>}
+      </div>
+
+      <div className="spotlight-actions">
+        <button className="spotlight-details-toggle" aria-expanded={expanded} aria-controls={detailsId}
+          onClick={() => setExpanded(!expanded)}>
+          Details
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+        <button className="spotlight-close" aria-label="Close project" onClick={onClose}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m6 6 12 12M6 18 18 6" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+      </div>
+
+      <ProjectBadges project={project} />
+
+      <div id={detailsId} className="spotlight-details" hidden={!expanded}>
+        <div className="modal-description">
+          <p>
+            {project.description}
+            {project.teammates?.length > 0 && (
+              <>{' '}<strong>Teammates: {project.teammates.join(', ')}</strong></>
+            )}
+          </p>
+
+          {project.developmentNotice && (
+            <p className="project-development-notice">
+              {project.developmentNotice.text}{' '}
+              <a href={`mailto:${project.developmentNotice.email}`}>{project.developmentNotice.email}</a>.
+            </p>
+          )}
+
+          {project.motivation && (
+            <div className="modal-motivation">
+              <h4>Motivation</h4>
+              <ul>
+                {project.motivation.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};
+
 const Research = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const [lightboxImage, setLightboxImage] = useState(null);
@@ -31,16 +127,6 @@ const Research = () => {
     };
   }, [selectedProject, lightboxImage]);
 
-  const getStatusClass = (status) => {
-    switch (status) {
-      case 'PUBLISHED': return 'status-published';
-      case 'PREPRINT':
-      case 'PREPRINT POSTED': return 'status-preprint';
-      case 'STARTUP': return 'status-startup';
-      case 'PATENT PENDING': return 'status-patent';
-      default: return '';
-    }
-  };
 
   return (
     <section id="research" className="research section">
@@ -78,15 +164,15 @@ const Research = () => {
                 <div className="project-content">
                   <div className="project-header">
                     <h3 className="project-title">{project.title}</h3>
-                    {isInDevelopment(project) && (
-                      <span className="project-status status-dev">In Development</span>
-                    )}
                   </div>
                   <p className="project-subtitle">{project.subtitle}</p>
                 </div>
 
-                <div className="project-arrow">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <div className="project-indicators">
+                  {isInDevelopment(project) && (
+                    <span className="project-status status-dev" role="img" aria-label="In Development" />
+                  )}
+                  <svg className="project-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
@@ -105,71 +191,16 @@ const Research = () => {
           >
             <div
               className={`project-modal${selectedProject.layout === 'spotlight' ? ' is-spotlight' : ''}`}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-dialog-title"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
-                className="modal-close"
-                onClick={() => setSelectedProject(null)}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="1.5"/>
-                </svg>
-              </button>
-
-              <div className="modal-header">
-                <span className="modal-year">{selectedProject.year}</span>
-                {isInDevelopment(selectedProject) && (
-                  <span className="modal-status status-dev">In Development</span>
-                )}
-                {selectedProject.status && !isDevLabel(selectedProject.status) && (
-                  <span className={`modal-status ${getStatusClass(selectedProject.status)}`}>
-                    {selectedProject.status}
-                  </span>
-                )}
-                {selectedProject.tags?.filter((tag) => !isDevLabel(tag)).map((tag) => (
-                  <span key={tag} className="modal-status status-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <h2 className="modal-title">
-                {(selectedProject.subtitle
-                  ? `${selectedProject.title}: ${selectedProject.subtitle}`
-                  : selectedProject.title
-                ).split(/(\S+-\S+)/).map((part, i) =>
-                  i % 2 ? <span key={i} className="nowrap">{part}</span> : part
-                )}
-              </h2>
-
-              <div className="modal-divider"></div>
-
-              <div className="modal-description">
-                <p>
-                  {selectedProject.description}
-                  {selectedProject.teammates?.length > 0 && (
-                    <>{' '}<strong>Teammates: {selectedProject.teammates.join(', ')}</strong></>
-                  )}
-                </p>
-
-                {selectedProject.developmentNotice && (
-                  <p className="project-development-notice">
-                    {selectedProject.developmentNotice.text}{' '}
-                    <a href={`mailto:${selectedProject.developmentNotice.email}`}>{selectedProject.developmentNotice.email}</a>.
-                  </p>
-                )}
-
-                {selectedProject.motivation && (
-                  <div className="modal-motivation">
-                    <h4>Motivation</h4>
-                    <ul>
-                      {selectedProject.motivation.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+              <ProjectHeader
+                key={selectedProject.id}
+                project={selectedProject}
+                onClose={() => setSelectedProject(null)}
+              />
 
               {selectedProject.layout === 'spotlight' && (
                 <Suspense fallback={<p role="status">Loading project…</p>}>
