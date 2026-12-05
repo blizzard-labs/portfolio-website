@@ -25,11 +25,12 @@ export const projects = [
     status: "PATENT PENDING",
     tags: ["In Development", "ISEF 2026, 3rd", "CSEF 2026, 2nd", "Grand Award Synopsys"],
     layout: "spotlight",
-    description: "A non-invasive EEG framework for proportional multi-finger prosthetic control that reconstructs subject-specific brain dynamics using Takens embeddings, an echo-state reservoir, and a phase-locked loop. In cross-validated consumer EEG tests, it achieved r=0.68±0.04 for finger tracking—a 54.5% improvement over CNN baselines—and 81.78% four-primitive accuracy.",
+    description: "A non-invasive EEG framework for proportional multi-finger prosthetic control that reconstructs subject-specific brain dynamics.",
     media: [
       { type: "video", label: "Research Overview", src: "https://youtu.be/1w8bLjzduX4" },
       { type: "video", label: "Live Demo", src: "https://youtu.be/2H2K4UVOt9A" },
       { type: "pdf", label: "Quad Chart", src: "/assets/img/projects/THALis/quadchart-58c164e853d11653.pdf", thumb: "/assets/img/projects/THALis/quadchart-thumb-45ddac0eb572f5f7.webp" },
+      { type: "pdf", label: "For Universal Program", src: "/assets/img/projects/THALis/acceptance-certificate-8b2eed6bee40820e.pdf", thumb: "/assets/img/projects/THALis/acceptance-certificate-thumb-8f77f27e09517ac2.webp" },
       { type: "pdf", label: "Expert Commentary", src: "/assets/img/projects/THALis/expert-commentary-db2b7dd7f7b31e12.pdf", thumb: "/assets/img/projects/THALis/expert-commentary-thumb-f77117f62b8c2828.webp" },
       { type: "pdf", label: "Supplement #1", src: "/assets/img/projects/THALis/supplement-1-88a8ff8d80fbb4f7.pdf", thumb: "/assets/img/projects/THALis/supplement-1-thumb-d6b05db595c48fe8.webp" },
       { type: "pdf", label: "Supplement #2", src: "/assets/img/projects/THALis/supplement-2-0445e74ca29d2a3c.pdf", thumb: "/assets/img/projects/THALis/supplement-2-thumb-46ed796598ab0ba4.webp" },
@@ -95,6 +96,7 @@ export const projects = [
     title: "Evolmoves Benchmark",
     subtitle: "A Phylogenetic MCMC Benchmark",
     status: "IN DEVELOPMENT",
+    tags: ["Holmes Lab, UC Berkeley"],
     layout: "spotlight",
     description: "Developed at the Holmes Lab, UC Berkeley. A comprehensive evaluation framework for Historian, enabling rigorous testing across a wide range of phylogenetic conditions. Using INDELible to simulate evolutionary histories, we generated biologically-derived datasets spanning the four major SCOP protein types.",
     images: [
@@ -353,6 +355,7 @@ export const readings = [
 ];
 
 export const galleryImages = [
+  { src: "/assets/img/gallery/tedx-unity-park-nov-2026.jpg", alt: "TEDxUnityPark [Nov 2026]" },
   { src: "/assets/img/gallery/brain-brew-walk-to-end-alzheimers.png", alt: "Fun games at the Walk to End Alzheimer's! [Oct 2026]" },
   { src: "/assets/img/gallery/cityhall-purple.jpg", alt: "We lit city hall purple for Alzheimer's!", position: "center 80%" },
   { src: "/assets/img/gallery/brainbrew-filming.jpg", alt: "Filming day for the Brain Brew Ride [Oct 2026]" },
@@ -388,7 +391,6 @@ export const galleryImages = [
   { src: "/assets/img/gallery/tedtalk.jpg", alt: "TEDxBISV 2025" },
   { src: "/assets/img/gallery/eegdata.jpeg", alt: "EEG working! [Nov 2025]" },
   { src: "/assets/img/gallery/DCsummit.jpg", alt: "Diamond Challenge Summit" },
-  { src: "/assets/img/gallery/csef.jpg", alt: "CSEF 2025" },
   { src: "/assets/img/gallery/synopsysAwards.jpg", alt: "Grand award alternate at Silicon Valley Science Fair" },
   { src: "/assets/img/gallery/sft.jpeg", alt: "BISV Middle Science Fair Team! [Sep 2024]" },
   { src: "/assets/img/gallery/firstpodium.jpg", alt: "First Podium [Jun 2025]" },

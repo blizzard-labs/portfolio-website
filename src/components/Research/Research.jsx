@@ -1,18 +1,158 @@
 import ResponsiveImage from '../ResponsiveImage';
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { Component, useState, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { projects } from '../../data/content';
+import ProjectSpotlight from './ProjectSpotlight';
 import './Research.css';
 
-const ProjectSpotlight = lazy(() => import('./ProjectSpotlight'));
+class SpotlightErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <p role="alert">The project media couldn’t load. Close the popup to return to the portfolio.</p>;
+    }
+    return this.props.children;
+  }
+}
 
 // Shown on the project cards too, so visitors see what's still underway
 const isDevLabel = (label) => label?.toUpperCase() === 'IN DEVELOPMENT';
 const isInDevelopment = (project) => [project.status, ...(project.tags || [])].some(isDevLabel);
 
+const visibleProjects = projects.filter((project) => !project.archived);
+const projectHash = (project) => `#research/${project.id}`;
+const projectFromLocation = () => visibleProjects.find((project) => projectHash(project) === window.location.hash);
+
+function closeProject() {
+  if (window.history.state?.openedProject === window.location.hash) {
+    window.history.back();
+  } else {
+    // A shared link can be the first page in this tab.
+    window.location.replace('#research');
+  }
+}
+
+const getStatusClass = (status) => {
+  switch (status) {
+    case 'PUBLISHED': return 'status-published';
+    case 'PREPRINT':
+    case 'PREPRINT POSTED': return 'status-preprint';
+    case 'STARTUP': return 'status-startup';
+    case 'PATENT PENDING': return 'status-patent';
+    default: return '';
+  }
+};
+
+const ProjectBadges = ({ project }) => {
+  if (!project.status && !project.tags?.length) return null;
+
+  return (
+    <div className="spotlight-badges" role="group" aria-label="Project status and tags">
+      {project.status && !isDevLabel(project.status) && (
+        <span className={`modal-status ${getStatusClass(project.status)}`}>
+          {project.status}
+        </span>
+      )}
+      {project.tags?.filter((tag) => !isDevLabel(tag)).map((tag) => (
+        <span key={tag} className="modal-status status-tag">
+          {tag}
+        </span>
+      ))}
+      {isInDevelopment(project) && (
+        <span className="modal-status status-dev">In Development</span>
+      )}
+    </div>
+  );
+};
+
+const ProjectHeader = ({ project, onClose }) => {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = `project-details-${project.id}`;
+
+  return (
+    <header className="spotlight-header">
+      <div className="spotlight-heading">
+        <div className="spotlight-identity">
+          <h2 id="project-dialog-title">{project.title}</h2>
+          <span className="spotlight-year">{project.year}</span>
+        </div>
+        {project.subtitle && <p className="spotlight-subtitle">{project.subtitle}</p>}
+      </div>
+
+      <div className="spotlight-actions">
+        <button className="spotlight-details-toggle" aria-expanded={expanded} aria-controls={detailsId}
+          onClick={() => setExpanded(!expanded)}>
+          Details
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+        <button className="spotlight-close" aria-label="Close project" onClick={onClose}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m6 6 12 12M6 18 18 6" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+      </div>
+
+      <ProjectBadges project={project} />
+
+      <div id={detailsId} className="spotlight-details" hidden={!expanded}>
+        <div className="modal-description">
+          <p>
+            {project.description}
+            {project.teammates?.length > 0 && (
+              <>{' '}<strong>Teammates: {project.teammates.join(', ')}</strong></>
+            )}
+          </p>
+
+          {project.developmentNotice && (
+            <p className="project-development-notice">
+              {project.developmentNotice.text}{' '}
+              <a href={`mailto:${project.developmentNotice.email}`}>{project.developmentNotice.email}</a>.
+            </p>
+          )}
+
+          {project.motivation && (
+            <div className="modal-motivation">
+              <h4>Motivation</h4>
+              <ul>
+                {project.motivation.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};
+
 const Research = () => {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProject, setSelectedProject] = useState(projectFromLocation);
   const [lightboxImage, setLightboxImage] = useState(null);
+
+  useEffect(() => {
+    const syncProject = () => {
+      setLightboxImage(null);
+      setSelectedProject(projectFromLocation());
+    };
+    window.addEventListener('hashchange', syncProject);
+    return () => window.removeEventListener('hashchange', syncProject);
+  }, []);
+
+  const openProject = (event, project) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const hash = projectHash(project);
+    window.history.pushState({ openedProject: hash }, '', hash);
+    setSelectedProject(project);
+  };
 
   // Lock page scroll while the modal is open; Escape closes the topmost layer
   useEffect(() => {
@@ -20,7 +160,7 @@ const Research = () => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
       if (lightboxImage) setLightboxImage(null);
-      else setSelectedProject(null);
+      else closeProject();
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -31,16 +171,6 @@ const Research = () => {
     };
   }, [selectedProject, lightboxImage]);
 
-  const getStatusClass = (status) => {
-    switch (status) {
-      case 'PUBLISHED': return 'status-published';
-      case 'PREPRINT':
-      case 'PREPRINT POSTED': return 'status-preprint';
-      case 'STARTUP': return 'status-startup';
-      case 'PATENT PENDING': return 'status-patent';
-      default: return '';
-    }
-  };
 
   return (
     <section id="research" className="research section">
@@ -63,11 +193,13 @@ const Research = () => {
             </div>
           </div>
           <div className="projects-timeline">
-            {projects.filter((project) => !project.archived).map((project) => (
-              <article
+            {visibleProjects.map((project) => (
+              <a
                 key={project.id}
                 className="project-card"
-                onClick={() => setSelectedProject(project)}
+                href={projectHash(project)}
+                aria-haspopup="dialog"
+                onClick={(event) => openProject(event, project)}
               >
                 <div className="project-year">
                   <span className="year-bracket">[</span>
@@ -78,19 +210,19 @@ const Research = () => {
                 <div className="project-content">
                   <div className="project-header">
                     <h3 className="project-title">{project.title}</h3>
-                    {isInDevelopment(project) && (
-                      <span className="project-status status-dev">In Development</span>
-                    )}
                   </div>
                   <p className="project-subtitle">{project.subtitle}</p>
                 </div>
 
-                <div className="project-arrow">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <div className="project-indicators">
+                  {isInDevelopment(project) && (
+                    <span className="project-status status-dev" role="img" aria-label="In Development" />
+                  )}
+                  <svg className="project-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-              </article>
+              </a>
             ))}
           </div>
         </div>
@@ -101,85 +233,29 @@ const Research = () => {
         {selectedProject && (
           <div
             className="project-modal-overlay"
-            onClick={() => setSelectedProject(null)}
+            onClick={closeProject}
           >
             <div
               className={`project-modal${selectedProject.layout === 'spotlight' ? ' is-spotlight' : ''}`}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-dialog-title"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
-                className="modal-close"
-                onClick={() => setSelectedProject(null)}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="1.5"/>
-                </svg>
-              </button>
-
-              <div className="modal-header">
-                <span className="modal-year">{selectedProject.year}</span>
-                {isInDevelopment(selectedProject) && (
-                  <span className="modal-status status-dev">In Development</span>
-                )}
-                {selectedProject.status && !isDevLabel(selectedProject.status) && (
-                  <span className={`modal-status ${getStatusClass(selectedProject.status)}`}>
-                    {selectedProject.status}
-                  </span>
-                )}
-                {selectedProject.tags?.filter((tag) => !isDevLabel(tag)).map((tag) => (
-                  <span key={tag} className="modal-status status-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <h2 className="modal-title">
-                {(selectedProject.subtitle
-                  ? `${selectedProject.title}: ${selectedProject.subtitle}`
-                  : selectedProject.title
-                ).split(/(\S+-\S+)/).map((part, i) =>
-                  i % 2 ? <span key={i} className="nowrap">{part}</span> : part
-                )}
-              </h2>
-
-              <div className="modal-divider"></div>
-
-              <div className="modal-description">
-                <p>
-                  {selectedProject.description}
-                  {selectedProject.teammates?.length > 0 && (
-                    <>{' '}<strong>Teammates: {selectedProject.teammates.join(', ')}</strong></>
-                  )}
-                </p>
-
-                {selectedProject.developmentNotice && (
-                  <p className="project-development-notice">
-                    {selectedProject.developmentNotice.text}{' '}
-                    <a href={`mailto:${selectedProject.developmentNotice.email}`}>{selectedProject.developmentNotice.email}</a>.
-                  </p>
-                )}
-
-                {selectedProject.motivation && (
-                  <div className="modal-motivation">
-                    <h4>Motivation</h4>
-                    <ul>
-                      {selectedProject.motivation.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+              <ProjectHeader
+                key={selectedProject.id}
+                project={selectedProject}
+                onClose={closeProject}
+              />
 
               {selectedProject.layout === 'spotlight' && (
-                <Suspense fallback={<p role="status">Loading project…</p>}>
+                <SpotlightErrorBoundary key={selectedProject.id}>
                   <ProjectSpotlight
-                    key={selectedProject.id}
                     project={selectedProject}
                     onOpenImage={setLightboxImage}
                     blockKeys={!!lightboxImage}
                   />
-                </Suspense>
+                </SpotlightErrorBoundary>
               )}
 
               {selectedProject.layout !== 'spotlight' && selectedProject.images?.length > 0 && (
